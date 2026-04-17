@@ -1,0 +1,16 @@
+{
+  "name": "microservice-demo",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start:product": "npm start --prefix product-service",
+    "start:payment": "npm start --prefix payment-service",
+    "start:notification": "npm start --prefix notification-service",
+    "start:order": "npm start --prefix order-service"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}
