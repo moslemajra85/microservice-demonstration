@@ -85,5 +85,62 @@ app.get("/orders", (req, res) => {
   res.json(orders);
 });
 
-
 // create a new Order
+
+app.post("/orders", async (req, res) => {
+  try {
+    const { productId, quantity } = req.body;
+
+    // validation
+    if (!productId || !quantity) {
+      return res.status(400).json({
+        message: "Please provide productId and quantity",
+      });
+    }
+
+    if (quantity <= 0) {
+      return res.status(400).json({
+        message: "Quantity must be greater than 0",
+      });
+    }
+
+    // Step1: Get Product details from product service
+    const product = await fetchProductById(productId);
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    // step2 : Calculate total amount
+    const totalAmount = product.price * quantity;
+    const orderId = nextOrderId++;
+
+    // step3: Process the payment via the payment serivice
+    const payment = await processPayment(orderId, totalAmount);
+
+    // step4: create the order
+    const order = {
+      id: orderId,
+      productId,
+      quantity,
+      totalAmount,
+      status: payment.status,
+      status: "Confirmed",
+    };
+
+    orders.push(order);
+
+    // step5: send a notification to the user via the notification service
+    await sendNotification(orderId, "Your Order has been placed successfully!");
+
+    // step6: return the order to the user
+    res.status(201).json(order);
+  } catch (error) {
+    console.log(error);
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Order Service is running on http://localhost:${PORT}`);
+});
