@@ -13,12 +13,12 @@ app.post("/payments", (req, res) => {
   //  payment didn't go through
   if (!orderId || !amount) {
     return resizeBy.status(400).json({
+      status: "Failed",
       message: "Please provide order id and amount",
     });
   }
 
   //payment success
-
   res.json({
     status: "Confirmed",
     transactionId: `TX-${Date.now()}`,
